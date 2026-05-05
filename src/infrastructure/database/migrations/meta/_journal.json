@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1724250503314,
+      "tag": "0000_short_talos",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1728378561850,
+      "tag": "20241008090921_lovely_toad_men",
+      "breakpoints": true
+    }
+  ]
+}
