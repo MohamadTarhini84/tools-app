@@ -1,7 +1,7 @@
 import { type RouteOptions } from "fastify"
-import { createUser, getUser } from "../controllers/user.ctrl.js"
+import { createUser, loginUser, getUser, getAllUsers } from "../controllers/user.ctrl.js"
 import { type IUserService } from "../../../core/services/user.svc.js"
-import { postUserSchema } from "../schemas/user.schemas.js"
+import { postUserSchema, loginSchema } from "../schemas/user.schemas.js"
 
 export const userRoutes = (userService: IUserService): RouteOptions[] => {
     const routes: RouteOptions[] = [
@@ -13,10 +13,22 @@ export const userRoutes = (userService: IUserService): RouteOptions[] => {
             protected: false,
         },
         {
+            method: "POST",
+            url: "/users/login",
+            schema: loginSchema,
+            handler: loginUser(userService),
+            protected: false,
+        },
+        {
+            method: "GET",
+            url: "/users/me",
+            handler: getUser(),
+        },
+        {
             method: "GET",
             url: "/users/get",
-            handler: getUser(),
-        }
+            handler: getAllUsers(userService),
+        },
     ]
 
     routes.forEach((route) => {

@@ -1,47 +1,40 @@
 import { FastifyRequest, FastifyReply } from "fastify"
-import {
-    PDFDocument,
-    StandardFonts,
-    degrees,
-    rgb,
-} from "pdf-lib"
-import {
-    SplitType,
-    RotateType,
-    ExtractType,
-    MetadataType,
-    FillFormType,
-    AddImageTextType,
-} from "../schemas/pdf.schemas.js"
+import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib"
+import { parseMultipart } from "../utils/parseMultipart.js"
 
-//#region merge
+//#region merge — collects ALL "files" parts
 export const mergePdfs =
     () => async (req: FastifyRequest, reply: FastifyReply) => {
-        const files = await req.files()
-        const pdfDoc = await PDFDocument.create()
+        const buffers: Buffer[] = []
 
-        for await (const file of files) {
-            const bytes = (await file.toBuffer()).toString("base64")
-            const src = await PDFDocument.load(bytes)
+        for await (const part of req.parts()) {
+            if (part.type === "file" && part.fieldname === "files") {
+                buffers.push(await part.toBuffer())
+            }
+        }
+
+        if (buffers.length < 2) return reply.code(400).send({ error: "At least 2 files required" })
+
+        const pdfDoc = await PDFDocument.create()
+        for (const buf of buffers) {
+            const src = await PDFDocument.load(buf.toString("base64"))
             const copied = await pdfDoc.copyPages(src, src.getPageIndices())
             copied.forEach((p) => pdfDoc.addPage(p))
         }
 
-        const pdfBytes = await pdfDoc.save()
-        reply.header("Content-Type", "application/pdf")
-        reply.send(Buffer.from(pdfBytes))
+        reply.header("Content-Type", "application/pdf").send(Buffer.from(await pdfDoc.save()))
     }
 //#endregion
 
 //#region split
 export const splitPdf =
     () => async (req: FastifyRequest, reply: FastifyReply) => {
-        const file = await req.file()
-        if (!file) return reply.code(400).send({ error: "Missing file" })
+        const { files, fields } = await parseMultipart(req)
+        const buf = files.get("file")
+        if (!buf) return reply.code(400).send({ error: "Missing file" })
 
-        const { pages } = req.body as SplitType
-        const bytes = (await file.toBuffer()).toString("base64")
-        const src = await PDFDocument.load(bytes)
+        const pages: number[] = JSON.parse(fields.get("pages") ?? "[]")
+        const src = await PDFDocument.load(buf.toString("base64"))
         const newDoc = await PDFDocument.create()
 
         for (const p of pages) {
@@ -49,152 +42,112 @@ export const splitPdf =
             newDoc.addPage(copied)
         }
 
-        const pdfBytes = await newDoc.save()
-        reply.header("Content-Type", "application/pdf")
-        reply.send(Buffer.from(pdfBytes))
+        reply.header("Content-Type", "application/pdf").send(Buffer.from(await newDoc.save()))
     }
 //#endregion
 
 //#region rotate
 export const rotatePdf =
     () => async (req: FastifyRequest, reply: FastifyReply) => {
-        const file = await req.file()
-        if (!file) return reply.code(400).send({ error: "Missing file" })
+        const { files, fields } = await parseMultipart(req)
+        const buf = files.get("file")
+        if (!buf) return reply.code(400).send({ error: "Missing file" })
 
-        const { pages, degree } = req.body as RotateType
-        const bytes = (await file.toBuffer()).toString("base64")
-        const src = await PDFDocument.load(bytes)
+        const pages: number[] = JSON.parse(fields.get("pages") ?? "[]")
+        const degree = Number(fields.get("degree"))
 
+        const src = await PDFDocument.load(buf.toString("base64"))
         pages.forEach((p) => src.getPage(p - 1).setRotation(degrees(degree)))
 
-        const pdfBytes = await src.save()
-        reply.header("Content-Type", "application/pdf")
-        reply.send(Buffer.from(pdfBytes))
+        reply.header("Content-Type", "application/pdf").send(Buffer.from(await src.save()))
     }
 //#endregion
 
 //#region extract
 export const extractPages =
     () => async (req: FastifyRequest, reply: FastifyReply) => {
-        const file = await req.file()
-        if (!file) return reply.code(400).send({ error: "Missing file" })
+        const { files, fields } = await parseMultipart(req)
+        const buf = files.get("file")
+        if (!buf) return reply.code(400).send({ error: "Missing file" })
 
-        const { start, end } = req.body as ExtractType
-        const bytes = (await file.toBuffer()).toString("base64")
-        const src = await PDFDocument.load(bytes)
+        const start = Number(fields.get("start"))
+        const end = Number(fields.get("end"))
+
+        const src = await PDFDocument.load(buf.toString("base64"))
         const newDoc = await PDFDocument.create()
-
-        const indices = Array.from(
-            { length: end - start + 1 },
-            (_, i) => i + start - 1
-        )
+        const indices = Array.from({ length: end - start + 1 }, (_, i) => i + start - 1)
         const copied = await newDoc.copyPages(src, indices)
         copied.forEach((p) => newDoc.addPage(p))
 
-        const pdfBytes = await newDoc.save()
-        reply.header("Content-Type", "application/pdf")
-        reply.send(Buffer.from(pdfBytes))
+        reply.header("Content-Type", "application/pdf").send(Buffer.from(await newDoc.save()))
     }
 //#endregion
 
-//#region edit metadata
+//#region metadata
 export const editMetadata =
     () => async (req: FastifyRequest, reply: FastifyReply) => {
-        const file = await req.file()
-        if (!file) return reply.code(400).send({ error: "Missing file" })
+        const { files, fields } = await parseMultipart(req)
+        const buf = files.get("file")
+        if (!buf) return reply.code(400).send({ error: "Missing file" })
 
-        const meta = req.body as MetadataType
-        const bytes = (await file.toBuffer()).toString("base64")
-        const src = await PDFDocument.load(bytes)
+        const src = await PDFDocument.load(buf.toString("base64"))
+        const title = fields.get("title"); if (title) src.setTitle(title)
+        const author = fields.get("author"); if (author) src.setAuthor(author)
+        const subject = fields.get("subject"); if (subject) src.setSubject(subject)
+        const creator = fields.get("creator"); if (creator) src.setCreator(creator)
+        const producer = fields.get("producer"); if (producer) src.setProducer(producer)
 
-        if (meta.title) src.setTitle(meta.title)
-        if (meta.author) src.setAuthor(meta.author)
-        if (meta.subject) src.setSubject(meta.subject)
-        if (meta.creator) src.setCreator(meta.creator)
-        if (meta.producer) src.setProducer(meta.producer)
-
-        const pdfBytes = await src.save()
-        reply.header("Content-Type", "application/pdf")
-        reply.send(Buffer.from(pdfBytes))
+        reply.header("Content-Type", "application/pdf").send(Buffer.from(await src.save()))
     }
 //#endregion
 
-//#region fill form
+//#region fill-form
 export const fillForm =
     () => async (req: FastifyRequest, reply: FastifyReply) => {
-        const file = await req.file()
-        if (!file) return reply.code(400).send({ error: "Missing file" })
+        const { files, fields } = await parseMultipart(req)
+        const buf = files.get("file")
+        if (!buf) return reply.code(400).send({ error: "Missing file" })
 
-        const { fields } = req.body as FillFormType
-        const bytes = (await file.toBuffer()).toString("base64")
-        const src = await PDFDocument.load(bytes)
+        const formFields: Record<string, string> = JSON.parse(fields.get("fields") ?? "{}")
+        const src = await PDFDocument.load(buf.toString("base64"))
         const form = src.getForm()
 
-        Object.entries(fields).forEach(([name, value]) => {
-            try {
-                const field = form.getTextField(name) || form.getDropdown(name)
-                if (field) field.setText(String(value))
-            } catch {}
+        Object.entries(formFields).forEach(([name, value]) => {
+            try { form.getTextField(name)?.setText(String(value)) } catch {}
         })
-
         form.flatten()
-        const pdfBytes = await src.save()
-        reply.header("Content-Type", "application/pdf")
-        reply.send(Buffer.from(pdfBytes))
+
+        reply.header("Content-Type", "application/pdf").send(Buffer.from(await src.save()))
     }
 //#endregion
 
-//#region add image & text
+//#region add-text
 export const addImageText =
     () => async (req: FastifyRequest, reply: FastifyReply) => {
-        const file = await req.file()
-        if (!file) return reply.code(400).send({ error: "Missing file" })
+        const { files, fields } = await parseMultipart(req)
+        const buf = files.get("file")
+        if (!buf) return reply.code(400).send({ error: "Missing file" })
 
-        const {
-            text,
-            textX,
-            textY,
-            textSize,
-            image,
-            imageX,
-            imageY,
-            imageWidth,
-            imageHeight,
-        } = req.body as AddImageTextType
-
-        const bytes = (await file.toBuffer()).toString("base64")
-        const src = await PDFDocument.load(bytes)
+        const src = await PDFDocument.load(buf.toString("base64"))
         const pages = src.getPages()
         if (!pages.length) return reply.code(400).send({ error: "No pages" })
-        const firstPage = pages[0]
 
-        // ---- text ----
-        if (text && textX !== undefined && textY !== undefined) {
+        const text = fields.get("text")
+        const textX = fields.get("textX")
+        const textY = fields.get("textY")
+        const textSize = fields.get("textSize")
+
+        if (text && textX && textY) {
             const font = await src.embedFont(StandardFonts.Helvetica)
-            firstPage.drawText(text, {
-                x: textX,
-                y: textY,
-                size: textSize || 12,
+            pages[0].drawText(text, {
+                x: Number(textX),
+                y: Number(textY),
+                size: textSize ? Number(textSize) : 12,
                 font,
                 color: rgb(0, 0, 0),
             })
         }
 
-        // ---- image ----
-        if (image && imageX !== undefined && imageY !== undefined) {
-            const imgFile = await (req as any).file() // second file
-            const imgBytes = await imgFile.toBuffer()
-            const img = await src.embedPng(imgBytes) // or embedJpg
-            firstPage.drawImage(img, {
-                x: imageX,
-                y: imageY,
-                width: imageWidth || 100,
-                height: imageHeight || 100,
-            })
-        }
-
-        const pdfBytes = await src.save()
-        reply.header("Content-Type", "application/pdf")
-        reply.send(Buffer.from(pdfBytes))
+        reply.header("Content-Type", "application/pdf").send(Buffer.from(await src.save()))
     }
 //#endregion
