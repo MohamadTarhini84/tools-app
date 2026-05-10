@@ -1,0 +1,23 @@
+services:
+  app:
+    build: .
+    ports:
+      - "80:80"
+    environment:
+      DB_HOST: 127.0.0.1
+      DATABASE: toolsapp
+      DB_USER: root
+      DB_PASSWORD: rootpassword
+      API_HOST: 0.0.0.0
+      API_PORT: "3000"
+      NODE_ENV: production
+      HASH_SALT: change_this_salt_in_production
+      ADMIN_EMAIL: admin@admin.com
+      ADMIN_PASSWORD: "P@ssw0rd"
+    volumes:
+      # Persist MariaDB data across container restarts
+      - db-data:/var/lib/mysql
+    restart: unless-stopped
+
+volumes:
+  db-data:

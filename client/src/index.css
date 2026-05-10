@@ -45,16 +45,39 @@ body {
 /* ── Gradient background blobs ─────────────────────────────── */
 
 @keyframes blob1 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50%       { transform: translate(50px, -35px) scale(1.08); }
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(50px, -35px) scale(1.08);
+  }
 }
+
 @keyframes blob2 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50%       { transform: translate(-40px, 50px) scale(0.94); }
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(-40px, 50px) scale(0.94);
+  }
 }
+
 @keyframes blob3 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50%       { transform: translate(25px, 30px) scale(1.06); }
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(25px, 30px) scale(1.06);
+  }
 }
 
 .gradient-blob {
@@ -68,7 +91,7 @@ body {
   height: 650px;
   top: -15%;
   left: -10%;
-  background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 70%);
   animation: blob1 14s ease-in-out infinite;
 }
 
@@ -77,7 +100,7 @@ body {
   height: 550px;
   top: 35%;
   right: -12%;
-  background: radial-gradient(circle, rgba(124,58,237,0.09) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.09) 0%, transparent 70%);
   animation: blob2 18s ease-in-out infinite;
 }
 
@@ -86,7 +109,7 @@ body {
   height: 450px;
   bottom: -5%;
   left: 25%;
-  background: radial-gradient(circle, rgba(59,130,246,0.07) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.07) 0%, transparent 70%);
   animation: blob3 22s ease-in-out infinite;
 }
 
@@ -98,59 +121,120 @@ body {
 }
 
 [data-theme="light"] .blob-1 {
-  background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
 }
+
 [data-theme="light"] .blob-2 {
-  background: radial-gradient(circle, rgba(124,58,237,0.1) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.1) 0%, transparent 70%);
 }
+
 [data-theme="light"] .blob-3 {
-  background: radial-gradient(circle, rgba(59,130,246,0.1) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
 }
 
 /* Card & surface colors */
-[data-theme="light"] .bg-\[\#111827\]  { background-color: #ffffff !important; }
-[data-theme="light"] .bg-\[\#0f172a\]  { background-color: #f1f5f9 !important; }
-[data-theme="light"] .bg-\[\#0d1117\]  { background-color: #f8fafc !important; }
+[data-theme="light"] .bg-\[\#111827\] {
+  background-color: #ffffff !important;
+}
+
+[data-theme="light"] .bg-\[\#0f172a\] {
+  background-color: #f1f5f9 !important;
+}
+
+[data-theme="light"] .bg-\[\#0d1117\] {
+  background-color: #f8fafc !important;
+}
 
 /* Borders */
-[data-theme="light"] .border-white\/5  { border-color: rgba(0,0,0,0.08) !important; }
-[data-theme="light"] .border-white\/10 { border-color: rgba(0,0,0,0.12) !important; }
-[data-theme="light"] .border-white\/25 { border-color: rgba(0,0,0,0.20) !important; }
-[data-theme="light"] .border-white\/20 { border-color: rgba(0,0,0,0.16) !important; }
+[data-theme="light"] .border-white\/5 {
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+[data-theme="light"] .border-white\/10 {
+  border-color: rgba(0, 0, 0, 0.12) !important;
+}
+
+[data-theme="light"] .border-white\/25 {
+  border-color: rgba(0, 0, 0, 0.20) !important;
+}
+
+[data-theme="light"] .border-white\/20 {
+  border-color: rgba(0, 0, 0, 0.16) !important;
+}
 
 /* Text */
-[data-theme="light"] .text-white       { color: #0f172a !important; }
-[data-theme="light"] .text-slate-300   { color: #334155 !important; }
-[data-theme="light"] .text-slate-400   { color: #475569 !important; }
-[data-theme="light"] .text-slate-500   { color: #64748b !important; }
-[data-theme="light"] .text-slate-600   { color: #94a3b8 !important; }
+[data-theme="light"] .text-white {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .text-slate-300 {
+  color: #334155 !important;
+}
+
+[data-theme="light"] .text-slate-400 {
+  color: #475569 !important;
+}
+
+[data-theme="light"] .text-slate-500 {
+  color: #64748b !important;
+}
+
+[data-theme="light"] .text-slate-600 {
+  color: #94a3b8 !important;
+}
 
 /* Hover bg overlays */
-[data-theme="light"] .hover\:bg-white\/5:hover  { background-color: rgba(0,0,0,0.05) !important; }
-[data-theme="light"] .hover\:bg-white\/10:hover { background-color: rgba(0,0,0,0.08) !important; }
-[data-theme="light"] .bg-white\/5               { background-color: rgba(0,0,0,0.04) !important; }
-[data-theme="light"] .bg-white\/10              { background-color: rgba(0,0,0,0.06) !important; }
+[data-theme="light"] .hover\:bg-white\/5:hover {
+  background-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+[data-theme="light"] .hover\:bg-white\/10:hover {
+  background-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+[data-theme="light"] .bg-white\/5 {
+  background-color: rgba(0, 0, 0, 0.04) !important;
+}
+
+[data-theme="light"] .bg-white\/10 {
+  background-color: rgba(0, 0, 0, 0.06) !important;
+}
 
 /* Backdrop */
-[data-theme="light"] .bg-\[\#0d1117\]\/90 { background-color: rgba(248,250,252,0.92) !important; }
+[data-theme="light"] .bg-\[\#0d1117\]\/90 {
+  background-color: rgba(248, 250, 252, 0.92) !important;
+}
 
 /* Slate bg chips */
-[data-theme="light"] .bg-slate-700 { background-color: #e2e8f0 !important; }
-[data-theme="light"] .bg-slate-800 { background-color: #f1f5f9 !important; }
+[data-theme="light"] .bg-slate-700 {
+  background-color: #e2e8f0 !important;
+}
+
+[data-theme="light"] .bg-slate-800 {
+  background-color: #f1f5f9 !important;
+}
 
 /* Code / monospace areas */
 [data-theme="light"] .bg-\[\#0d1117\] textarea,
-[data-theme="light"] .bg-\[\#0d1117\] pre { background-color: #f8fafc !important; color: #0f172a !important; }
+[data-theme="light"] .bg-\[\#0d1117\] pre {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
 
 /* Keep white text on colored (blue) buttons in light mode */
-[data-theme="light"] .bg-blue-500 { color: #ffffff !important; }
-[data-theme="light"] .bg-blue-600 { color: #ffffff !important; }
+[data-theme="light"] .bg-blue-500 {
+  color: #ffffff !important;
+}
+
+[data-theme="light"] .bg-blue-600 {
+  color: #ffffff !important;
+}
 
 /* Section radial gradient — full-width wrapper gets the glow */
 .section-radial {
-  background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.045) 0%, rgba(197, 165, 213, 0.045) 65%);
+  background: radial-gradient(ellipse at 50% 50%, rgb(19, 26, 48) 0%, rgb(13, 17, 23) 65%);
 }
 
 [data-theme="light"] .section-radial {
-  background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.75) 0%, rgba(200,200,200,0.045) 65%);
+  background: radial-gradient(ellipse at 50% 50%, rgb(207, 217, 224) 0%, rgb(241, 245, 249) 65%);
 }
