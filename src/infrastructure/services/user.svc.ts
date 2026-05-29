@@ -7,7 +7,7 @@ import { db } from "../database/db.js"
 export class UserService implements IUserService {
     async createUser(data: User): Promise<User> {
         return new Promise(async (resolve, reject) => {
-            const user  = await db.insert(users).values(data).$returningId();
+            const user = await db.insert(users).values(data).returning({ id: users.id });
             const response = await db.select().from(users).where(eq(users.id, user[0].id));
 
             if (response.length > 0) {

@@ -4,6 +4,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import GradientBackground from "./components/layout/GradientBackground";
+import ScrollToTop from "./components/layout/ScrollToTop";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -32,6 +33,7 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
       <BrowserRouter>
+        <ScrollToTop />
         <GradientBackground />
         <Routes>
           <Route

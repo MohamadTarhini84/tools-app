@@ -145,6 +145,10 @@ body {
   background-color: #f8fafc !important;
 }
 
+[data-theme="light"] .bg-\[\#0b1220\] {
+  background-color: #ffffff !important;
+}
+
 /* Borders */
 [data-theme="light"] .border-white\/5 {
   border-color: rgba(0, 0, 0, 0.08) !important;

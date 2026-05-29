@@ -9,6 +9,7 @@ import { UserService } from "../../services/user.svc.js"
 import config from "../plugins/config.js"
 import jwt from "../plugins/jwt.js"
 import docs from "../plugins/docs.js"
+import staticPlugin from "../plugins/static.js"
 import "dotenv/config"
 
 export const createServer = async (): Promise<FastifyInstance> => {
@@ -54,13 +55,17 @@ export const createServer = async (): Promise<FastifyInstance> => {
 
     const userService = new UserService()
 
-    const applicationRoutes = routes(userService)
-    applicationRoutes.forEach((route) => {
-        if (route.protected != false)
-            route.preValidation = [server.authenticate]
+    await server.register(async (api) => {
+        const applicationRoutes = routes(userService)
+        applicationRoutes.forEach((route) => {
+            if (route.protected != false)
+                route.preValidation = [server.authenticate]
 
-        server.route(route)
-    })
+            api.route(route)
+        })
+    }, { prefix: "/api" })
+
+    await server.register(staticPlugin)
 
     await server.ready()
     return server

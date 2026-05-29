@@ -3,16 +3,34 @@ interface BillingToggleProps {
   onChange: (yearly: boolean) => void;
 }
 
+function StableLabel({ text, active }: { text: string; active: boolean }) {
+  // Grid stacks an invisible bold ghost (reserving max width) over the visible
+  // label so font-weight changes never shift surrounding elements.
+  return (
+    <span className="inline-grid">
+      <span
+        aria-hidden="true"
+        className="text-sm font-medium invisible"
+        style={{ gridArea: "1 / 1" }}
+      >
+        {text}
+      </span>
+      <span
+        className={`text-sm transition-colors duration-300 ${
+          active ? "text-white font-medium" : "text-slate-400"
+        }`}
+        style={{ gridArea: "1 / 1" }}
+      >
+        {text}
+      </span>
+    </span>
+  );
+}
+
 export default function BillingToggle({ yearly, onChange }: BillingToggleProps) {
   return (
     <div className="flex items-center justify-center gap-3">
-      <span
-        className={`text-sm transition-colors duration-300 ${
-          !yearly ? "text-white font-medium" : "text-slate-400"
-        }`}
-      >
-        Monthly
-      </span>
+      <StableLabel text="Monthly" active={!yearly} />
 
       <button
         role="switch"
@@ -29,19 +47,25 @@ export default function BillingToggle({ yearly, onChange }: BillingToggleProps) 
         />
       </button>
 
-      <span
-        className={`text-sm transition-colors duration-300 ${
-          yearly ? "text-white font-medium" : "text-slate-400"
-        }`}
-      >
-        Yearly
-      </span>
+      <StableLabel text="Yearly" active={yearly} />
 
-      {/* Always rendered — opacity transition prevents layout shift */}
+      {/* Always rendered; opacity + transform keep the row stable */}
       <span
-        className={`bg-blue-600 text-white text-xs font-semibold px-2.5 py-0.5 rounded-full transition-all duration-300 ${
-          yearly ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"
-        }`}
+        style={{
+          display: "inline-block",
+          backgroundColor: "rgb(37 99 235)",
+          color: "white",
+          fontSize: "0.75rem",
+          lineHeight: "1rem",
+          fontWeight: 600,
+          padding: "0.125rem 0.625rem",
+          borderRadius: "9999px",
+          opacity: yearly ? 1 : 0,
+          transform: yearly ? "translateX(0)" : "translateX(-6px)",
+          transition:
+            "opacity 0.45s ease, transform 0.45s cubic-bezier(0.4, 0, 0.2, 1)",
+          pointerEvents: yearly ? "auto" : "none",
+        }}
       >
         Save 20%
       </span>

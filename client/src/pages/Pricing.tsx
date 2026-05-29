@@ -15,6 +15,7 @@ const plans = [
       "Basic image & PDF features",
       "5 daily free tokens to use premium tools",
     ],
+    highlighted: true,
   },
   {
     price: 8,
@@ -40,6 +41,7 @@ const plans = [
       "No ads",
       "500 tokens",
     ],
+    highlighted: true,
   },
 ];
 
